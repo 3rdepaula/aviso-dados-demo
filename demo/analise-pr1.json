@@ -1,4 +1,12 @@
-{"motivo": "O comercial quer acompanhar separadamente as compras dos varejistas atendidos pelo Time Juntos.",
- "mudancas": [{"tabela": "pedido", "coluna": "tipo_acesso", "tipo": "valor",
-  "descricao": "A coluna passa a receber um valor que não existia: 'Time Juntos varejista', gravado para clientes varejistas do Time Juntos. Até hoje só havia 'Varejista' e 'Não varejista'; parte dos pedidos que saíam como 'Varejista' passa a sair com o valor novo. Não há migration: a tabela não muda.",
-  "trecho": "loja/regras.py, constante TIPO_ACESSO_TIME_JUNTOS_VAREJISTA e função definir_tipo_acesso"}]}
+{
+ "mudancas": [
+  {
+   "tabela": "pedido",
+   "coluna": "tipo_acesso",
+   "tipo": "valor",
+   "descricao": "A coluna passa a receber um valor que não existia: 'Time Juntos varejista', gravado para clientes varejistas do Time Juntos. Até hoje só havia 'Varejista' e 'Não varejista'; parte dos pedidos que saíam como 'Varejista' passa a sair com o valor novo. Não há migration: a tabela não muda.",
+   "trecho": "loja/regras.py, constante TIPO_ACESSO_TIME_JUNTOS_VAREJISTA e função definir_tipo_acesso"
+  }
+ ],
+ "contexto": "O time Comercial lançou em novembro o atendimento dedicado \"Time Juntos\" para uma carteira de varejistas e precisa medir se esses clientes compram mais na Loja do que os demais; hoje todos os pedidos deles saem como \"Varejista\". A diretoria comercial quer o número no fechamento de dezembro. O deploy está previsto para 15/12/2026 e os pedidos antigos não são alterados."
+}

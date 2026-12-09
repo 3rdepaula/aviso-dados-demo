@@ -3,12 +3,19 @@
   "app": "loja-demo",
   "squad": "Loja",
   "contato_tecnico": "squad-loja",
+  "time_revisor": "juntossomosmais/team-data",
   "tabelas": {
     "pedido": {
       "bronze": "bronze.loja_demo.pedido",
-      "silver": ["silver.loja.pedido"],
-      "gold": ["gold.financeiro.faturamento_loja"],
-      "dashboards": ["Dash Financeiro Loja"],
+      "silver": [
+        "silver.loja.pedido"
+      ],
+      "gold": [
+        "gold.financeiro.faturamento_loja"
+      ],
+      "dashboards": [
+        "Dash Financeiro Loja"
+      ],
       "responsavel_dados": "time-dados-financeiro",
       "colunas": {
         "tipo_acesso": "O Dash Financeiro Loja agrupa o faturamento por esta coluna, com um de-para fixo dos valores 'Varejista' e 'Não varejista'. Um valor fora do de-para derruba a carga do dashboard.",

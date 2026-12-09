@@ -12,6 +12,7 @@ Uso:
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.request
@@ -35,7 +36,7 @@ class Mudanca(BaseModel):
 
 class Analise(BaseModel):
     mudancas: list[Mudanca]
-    motivo: str
+    contexto: str
 
 
 def gh(*args: str) -> str:
@@ -44,7 +45,7 @@ def gh(*args: str) -> str:
     ).stdout
 
 
-def analisar(diff: str, titulo: str, descricao: str) -> Analise:
+def analisar(diff: str, titulo: str, descricao: str, task: str) -> Analise:
     resposta = anthropic.Anthropic().messages.parse(
         model="claude-opus-5-5",
         max_tokens=16000,
@@ -55,6 +56,7 @@ def analisar(diff: str, titulo: str, descricao: str) -> Analise:
                 "content": (
                     f"<titulo>{titulo}</titulo>\n"
                     f"<descricao>{descricao}</descricao>\n"
+                    f"<task_monday>{task}</task_monday>\n"
                     f"<diff>\n{diff}\n</diff>"
                 ),
             }
@@ -64,6 +66,30 @@ def analisar(diff: str, titulo: str, descricao: str) -> Analise:
     if resposta.stop_reason != "end_turn" or resposta.parsed_output is None:
         sys.exit(f"O Claude não devolveu a análise (stop_reason={resposta.stop_reason}).")
     return resposta.parsed_output
+
+
+def link_monday(descricao: str) -> str:
+    achado = re.search(r"https://[\w.-]*monday\.com/[^\s)>\]]+", descricao or "")
+    return achado.group(0) if achado else ""
+
+
+def task_monday(link: str) -> str:
+    """Nome, colunas e últimas atualizações da task, quando há MONDAY_TOKEN."""
+    token = os.environ.get("MONDAY_TOKEN")
+    item = re.search(r"/pulses/(\d+)", link)
+    if not token or not item:
+        return ""
+    consulta = (
+        "query { items(ids: [%s]) { name column_values { id text } "
+        "updates(limit: 5) { text_body } } }" % item.group(1)
+    )
+    requisicao = urllib.request.Request(
+        "https://api.monday.com/v2",
+        data=json.dumps({"query": consulta}).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": token},
+    )
+    with urllib.request.urlopen(requisicao, timeout=30) as resposta:
+        return resposta.read().decode("utf-8")
 
 
 def copiadas(analise: Analise, mapa: dict) -> list[tuple[Mudanca, dict]]:
@@ -79,11 +105,16 @@ def alvo(m: Mudanca) -> str:
     return f"{m.tabela}.{m.coluna}" if m.coluna else m.tabela
 
 
-def comentario(achados: list[tuple[Mudanca, dict]], motivo: str, mapa: dict) -> str:
+def comentario(achados: list[tuple[Mudanca, dict]], contexto: str, mapa: dict, task: str) -> str:
     linhas = [
         "## Esta PR muda dados copiados para o datahub",
         "",
-        f"**Por quê:** {motivo}",
+        "### Contexto",
+        "",
+        contexto,
+        "",
+        f"- **Task:** {f'[Monday]({task})' if task else 'a PR não traz o link da task do Monday'}",
+        f"- **Review de Dados:** `{mapa['time_revisor']}`",
         "",
     ]
     for m, t in achados:
@@ -110,11 +141,12 @@ def comentario(achados: list[tuple[Mudanca, dict]], motivo: str, mapa: dict) -> 
     return "\n".join(linhas)
 
 
-def mensagem_slack(achados: list[tuple[Mudanca, dict]], motivo: str, mapa: dict, pr: dict) -> str:
+def mensagem_slack(achados: list[tuple[Mudanca, dict]], contexto: str, mapa: dict, pr: dict, task: str) -> str:
     linhas = [
         f":warning: *Mudança em tabela copiada para a bronze* ({mapa['app']}, squad {mapa['squad']})",
         f"<{pr['url']}|PR #{pr['number']}: {pr['title']}>",
-        f"*Por quê:* {motivo}",
+        f"*Contexto:* {contexto}",
+        f"*Task:* {f'<{task}|Monday>' if task else 'sem link na PR'} · *Review:* `{mapa['time_revisor']}`",
     ]
     for m, t in achados:
         afetados = [t["bronze"], *t["silver"], *t["gold"], *t["dashboards"]]
@@ -139,6 +171,14 @@ def enviar_slack(texto: str) -> None:
     urllib.request.urlopen(requisicao, timeout=30)
 
 
+def pedir_review(pr: str, time: str) -> None:
+    """Pede review ao time de Dados. Só funciona em repositório da org do time."""
+    try:
+        gh("pr", "edit", pr, "--add-reviewer", time)
+    except subprocess.CalledProcessError as erro:
+        print(f"Não foi possível pedir review a {time}: {erro.stderr.strip()}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pr", required=True)
@@ -156,17 +196,18 @@ def main() -> None:
     pr = json.loads(gh("pr", "view", args.pr, "--json", "number,title,body,url"))
     diff = gh("pr", "diff", args.pr)
 
+    task = link_monday(pr["body"])
     if args.analise:
         analise = Analise.model_validate_json(Path(args.analise).read_text(encoding="utf-8"))
     else:
-        analise = analisar(diff, pr["title"], pr["body"])
+        analise = analisar(diff, pr["title"], pr["body"], task_monday(task))
     achados = copiadas(analise, mapa)
     if not achados:
         print("Nenhuma mudança em tabela copiada para a bronze: nada a avisar.")
         return
 
-    texto_pr = comentario(achados, analise.motivo, mapa)
-    texto_slack = mensagem_slack(achados, analise.motivo, mapa, pr)
+    texto_pr = comentario(achados, analise.contexto, mapa, task)
+    texto_slack = mensagem_slack(achados, analise.contexto, mapa, pr, task)
     if args.dry_run:
         print(texto_pr, "\n\n--- Slack ---\n", texto_slack, sep="")
         return
@@ -178,7 +219,8 @@ def main() -> None:
     gh("label", "create", ROTULO, "--force", "--color", "D93F0B",
        "--description", "Muda tabela copiada para o datahub")
     gh("pr", "edit", args.pr, "--add-label", ROTULO)
-    gh("pr", "comment", args.pr, "--body", texto_pr)
+    gh("pr", "comment", args.pr, "--edit-last", "--create-if-none", "--body", texto_pr)
+    pedir_review(args.pr, mapa["time_revisor"])
     enviar_slack(texto_slack)
     print("Comentário publicado na PR.")
 

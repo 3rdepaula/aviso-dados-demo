@@ -15,4 +15,4 @@ Liste cada mudança que encontrar no diff. Para cada uma:
 
 Liste só o que o diff sustenta. Mudança que não altera o que é gravado no banco (refatoração, teste, texto de log) não entra. Se nada no diff muda estrutura ou valor de tabela, devolva a lista vazia.
 
-Em `motivo`, resuma em uma frase o porquê da mudança segundo o título e a descrição da PR. Se eles não dizem o porquê, escreva "A PR não explica o motivo."
+Em `contexto`, escreva de duas a quatro frases para alguém do time de Dados que nunca viu esta demanda: qual necessidade de negócio motivou a mudança, quem pediu, e quando ela entra em produção. Use a task do Monday (em `task_monday`, quando vier preenchida) e a descrição da PR; a task é a fonte principal. Não repita o que muda na tabela, que já está na lista. Se uma dessas informações não estiver em nenhuma das duas fontes, diga qual falta em vez de supor.
