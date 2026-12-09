@@ -16,11 +16,11 @@ A regra em `CLAUDE.md` leva o mesmo aviso para o modo plan do Claude Code, antes
 
 ## Preparar
 
-1. Crie o repositório no GitHub (privado) e envie as três branches:
+1. Crie o repositório no GitHub (privado) e envie as branches:
 
    ```bash
    git remote add origin <url do repositório>
-   git push -u origin main demo/estrutura demo/valor demo/sem-impacto
+   git push -u origin main demo/estrutura demo/valor demo/cnpj demo/sem-impacto
    ```
 
 2. Cadastre os secrets em Settings → Secrets and variables → Actions:
@@ -34,6 +34,7 @@ Abra as PRs, uma por vez, e espere o comentário aparecer:
 ```bash
 gh pr create --base main --head demo/estrutura   --fill
 gh pr create --base main --head demo/valor       --fill
+gh pr create --base main --head demo/cnpj         --fill
 gh pr create --base main --head demo/sem-impacto --fill
 ```
 
@@ -41,9 +42,24 @@ gh pr create --base main --head demo/sem-impacto --fill
 |---|---|---|
 | `demo/estrutura` | Renomeia `pedido.valor_total` por migration | Aviso de mudança de estrutura |
 | `demo/valor` | Passa a gravar um valor novo em `pedido.tipo_acesso`, sem migration | Aviso de mudança de valor, citando o dashboard que tem de-para fixo |
+| `demo/cnpj` | Cria `pedido.cnpj_loja` como número, quando `lojista.cnpj` é texto | Aviso de coluna fora da convenção de Dados |
 | `demo/sem-impacto` | Cria coluna em `carrinho`, que não é copiada | Nenhum aviso |
 
 Para repetir a demo, feche e reabra a PR.
+
+## O que a PR não mostra
+
+Duas coisas não passam por PR nenhuma, e cada uma tem sua peça:
+
+- **Valor alterado fora do código** (ajuste direto no banco, tela de admin, dado digitado): `scripts/monitor_valores.py` compara os valores de hoje com os conhecidos e avisa valor novo e queda de preenchimento.
+
+  ```bash
+  python scripts/monitor_valores.py --conhecidos demo/valores_conhecidos.json --atual demo/valores_hoje.json
+  ```
+
+- **Divergência que já existe** (CNPJ texto numa tabela e número em outra): `consultas/colunas_divergentes.sql` lista, no Unity Catalog, os tipos de todas as colunas de CNPJ e CPF.
+
+As convenções que o aviso da PR confere ficam em `convencoes`, no `mapa.json`.
 
 ## Rodar sem o GitHub Actions
 
