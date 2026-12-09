@@ -1,0 +1,21 @@
+{
+  "_aviso": "Dados FICTICIOS para demonstracao. Na solucao real este conteudo vem do lineage do Unity Catalog e do Inventario de Aplicacoes, sem arquivo mantido a mao.",
+  "app": "loja-demo",
+  "squad": "Loja",
+  "contato_tecnico": "squad-loja",
+  "tabelas": {
+    "pedido": {
+      "bronze": "bronze.loja_demo.pedido",
+      "silver": ["silver.loja.pedido"],
+      "gold": ["gold.financeiro.faturamento_loja"],
+      "dashboards": ["Dash Financeiro Loja"],
+      "responsavel_dados": "time-dados-financeiro",
+      "colunas": {
+        "tipo_acesso": "O Dash Financeiro Loja agrupa o faturamento por esta coluna, com um de-para fixo dos valores 'Varejista' e 'Não varejista'. Um valor fora do de-para derruba a carga do dashboard.",
+        "status": "A silver filtra os pedidos com status 'faturado'.",
+        "valor_total": "A gold soma esta coluna para o faturamento."
+      }
+    },
+    "carrinho": null
+  }
+}
