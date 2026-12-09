@@ -5,7 +5,11 @@
    "coluna": "valor_total",
    "tipo": "estrutura",
    "descricao": "A coluna valor_total é renomeada para valor_bruto. O conteúdo é o mesmo, mas quem lê valor_total pelo nome deixa de encontrá-la.",
-   "trecho": "loja/migrations/0002_renomeia_valor_total.py, operação RenameField"
+   "trecho": "loja/migrations/0002_renomeia_valor_total.py, operação RenameField",
+   "exemplo": {
+    "antes": "`valor_total = 150.00`",
+    "depois": "`valor_bruto = 150.00`; a coluna `valor_total` deixa de existir"
+   }
   }
  ],
  "contexto": "O Financeiro pediu para conciliar os repasses pelo valor do pedido já com desconto de cupom, que hoje só existe no gateway de pagamento. Esta PR é a primeira de duas: prepara o nome da coluna atual, e a segunda cria valor_liquido. O deploy está previsto para 17/12/2026, e a coluna é renomeada na hora."

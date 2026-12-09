@@ -10,7 +10,7 @@ Tudo aqui é fictício: a app `loja`, as tabelas e o `mapa.json`.
 2. O workflow `.github/workflows/aviso-dados.yml` roda `scripts/aviso_dados.py`.
 3. O script envia ao Claude o diff, o título e a descrição da PR, com a instrução de `scripts/prompt.md`. O Claude devolve as mudanças de estrutura e de valor que encontrou.
 4. O script confere no `mapa.json` quais dessas tabelas são copiadas e o que depende delas. Essa decisão é do mapa, não do Claude.
-5. Se alguma é copiada, o script põe o rótulo `impacto-dados` na PR, comenta o impacto e manda a mensagem ao Slack. Se nenhuma é, não faz nada.
+5. Se alguma é copiada, o script põe o rótulo `impacto-dados` na PR, comenta o impacto e manda a mensagem ao Slack. Todo comentário traz, para cada mudança, um exemplo de antes e depois (montado pelo Claude a partir do diff) e um desenho do caminho da mudança, da tabela da app até os dashboards (montado a partir do mapa). Se nenhuma é, não faz nada.
 
 A regra em `CLAUDE.md` leva o mesmo aviso para o modo plan do Claude Code, antes de existir código.
 

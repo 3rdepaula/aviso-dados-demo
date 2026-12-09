@@ -31,12 +31,18 @@ TITULOS = {
 }
 
 
+class Exemplo(BaseModel):
+    antes: str
+    depois: str
+
+
 class Mudanca(BaseModel):
     tabela: str
     coluna: Optional[str]
     tipo: Literal["estrutura", "valor", "convencao"]
     descricao: str
     trecho: str
+    exemplo: Optional[Exemplo]
 
 
 class Analise(BaseModel):
@@ -132,6 +138,41 @@ def marcacao_slack(mapa: dict) -> str:
     return f"`@{mapa['slack_grupo']}`"
 
 
+def organograma(m: Mudanca, t: dict, mapa: dict) -> list[str]:
+    """Desenho do caminho da mudança, da tabela da app até os dashboards, lido do mapa."""
+    linhas = [
+        "```mermaid",
+        "flowchart TD",
+        f'  app["{mapa["app"]}: {alvo(m)}<br/>{TITULOS[m.tipo]}"]:::muda',
+        f'  bronze["{t["bronze"]}<br/>bronze: cópia da tabela da app"]',
+        "  app --> bronze",
+    ]
+    anterior = "bronze"
+    for camada, titulo in (("silver", "Silver"), ("gold", "Gold"), ("dashboards", "Dashboards")):
+        if not t[camada]:
+            continue
+        linhas.append(f'  subgraph {camada}["{titulo}"]')
+        linhas += [f'    {camada}{i}["{nome}"]' for i, nome in enumerate(t[camada])]
+        linhas += ["  end", f"  {anterior} --> {camada}"]
+        anterior = camada
+    linhas += ["  classDef muda stroke:#D93F0B,stroke-width:3px", "```"]
+    return linhas
+
+
+def exemplo(m: Mudanca) -> list[str]:
+    """Um registro antes e depois da PR, quando o Claude conseguiu montar um a partir do diff."""
+    if not m.exemplo:
+        return []
+    return [
+        "**Exemplo**",
+        "",
+        "| Antes da PR | Depois da PR |",
+        "| --- | --- |",
+        f"| {m.exemplo.antes} | {m.exemplo.depois} |",
+        "",
+    ]
+
+
 def comentario(achados: list[tuple[Mudanca, dict]], contexto: str, mapa: dict, task: str) -> str:
     linhas = [
         "## Esta PR muda dados copiados para o datahub",
@@ -150,11 +191,12 @@ def comentario(achados: list[tuple[Mudanca, dict]], contexto: str, mapa: dict, t
             "",
             m.descricao,
             "",
+            *exemplo(m),
+            "**Caminho da mudança**",
+            "",
+            *organograma(m, t, mapa),
+            "",
             f"- **Onde no diff:** {m.trecho}",
-            f"- **Bronze:** `{t['bronze']}`",
-            f"- **Silver:** {', '.join(f'`{x}`' for x in t['silver']) or 'nenhuma'}",
-            f"- **Gold:** {', '.join(f'`{x}`' for x in t['gold']) or 'nenhuma'}",
-            f"- **Dashboards:** {', '.join(t['dashboards']) or 'nenhum'}",
             f"- **Responsável em Dados:** {t['responsavel_dados']}",
         ]
         uso = t.get("colunas", {}).get(m.coluna or "")

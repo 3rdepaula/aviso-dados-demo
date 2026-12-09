@@ -1,4 +1,16 @@
-{"contexto": "O Financeiro precisa abrir o faturamento por loja física do lojista; hoje o pedido só aponta para o lojista, não para a loja que vendeu. A abertura entra no relatório de janeiro e o deploy está previsto para 18/12/2026. Pedidos antigos ficam sem o CNPJ da loja.",
- "mudancas": [{"tabela": "pedido", "coluna": "cnpj_loja", "tipo": "convencao",
-  "descricao": "Cria a coluna cnpj_loja como número inteiro (BigIntegerField). A convenção de Dados é CNPJ em texto com 14 dígitos: como número, um CNPJ que começa com zero perde os zeros à esquerda. Em lojista.cnpj, já copiada, o CNPJ é texto; o cruzamento de pedido com lojista pelo CNPJ passa a exigir conversão e falha nos CNPJs que começam com zero.",
-  "trecho": "loja/migrations/0002_pedido_cnpj_loja.py, operação AddField; loja/models.py, campo cnpj_loja"}]}
+{
+ "contexto": "O Financeiro precisa abrir o faturamento por loja física do lojista; hoje o pedido só aponta para o lojista, não para a loja que vendeu. A abertura entra no relatório de janeiro e o deploy está previsto para 18/12/2026. Pedidos antigos ficam sem o CNPJ da loja.",
+ "mudancas": [
+  {
+   "tabela": "pedido",
+   "coluna": "cnpj_loja",
+   "tipo": "convencao",
+   "descricao": "Cria a coluna cnpj_loja como número inteiro (BigIntegerField). A convenção de Dados é CNPJ em texto com 14 dígitos: como número, um CNPJ que começa com zero perde os zeros à esquerda. Em lojista.cnpj, já copiada, o CNPJ é texto; o cruzamento de pedido com lojista pelo CNPJ passa a exigir conversão e falha nos CNPJs que começam com zero.",
+   "trecho": "loja/migrations/0002_pedido_cnpj_loja.py, operação AddField; loja/models.py, campo cnpj_loja",
+   "exemplo": {
+    "antes": "`lojista.cnpj = '01234567000189'` (texto, 14 caracteres)",
+    "depois": "`pedido.cnpj_loja = 1234567000189` (número, sem o zero à esquerda)"
+   }
+  }
+ ]
+}

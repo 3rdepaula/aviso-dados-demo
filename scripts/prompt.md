@@ -14,6 +14,7 @@ Liste cada mudança que encontrar no diff. Para cada uma:
 - tipo: "estrutura", "valor" ou "convencao".
 - descricao: uma ou duas frases, em português, dizendo o que muda para quem lê a tabela. Cite os valores e nomes exatos.
 - trecho: o arquivo e a linha do diff que sustentam a mudança.
+- exemplo: um registro de exemplo, com `antes` (como a coluna ou a linha fica hoje) e `depois` (como fica com a PR). Use nomes e valores que estão no diff, em uma linha curta cada, no formato `` `coluna = valor` ``. Quando o diff não permite montar um exemplo fiel, devolva null em vez de inventar valores.
 
 Liste só o que o diff sustenta. Mudança que não altera o que é gravado no banco (refatoração, teste, texto de log) não entra. Se nada no diff muda estrutura ou valor de tabela, devolva a lista vazia.
 
