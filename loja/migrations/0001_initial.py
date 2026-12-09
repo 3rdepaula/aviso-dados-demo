@@ -7,6 +7,15 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
+            name="Lojista",
+            fields=[
+                ("id", models.BigAutoField(primary_key=True, serialize=False)),
+                ("cnpj", models.CharField(max_length=14, unique=True)),
+                ("razao_social", models.CharField(max_length=120)),
+            ],
+            options={"db_table": "lojista"},
+        ),
+        migrations.CreateModel(
             name="Pedido",
             fields=[
                 ("id", models.BigAutoField(primary_key=True, serialize=False)),

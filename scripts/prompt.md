@@ -5,11 +5,13 @@ O time de Dados copia algumas tabelas do banco desta aplicação para um data la
 - estrutura: coluna criada, removida, renomeada ou com tipo trocado; tabela criada, removida ou renomeada.
 - valor: a tabela fica igual, mas o conteúdo gravado muda. Exemplos: um valor novo num campo de status ou tipo, um código que muda de significado, um campo que deixa de ser preenchido, uma unidade que muda, uma migration de dados. Esta mudança costuma estar fora das migrations: numa constante, num enum ou numa regra de negócio. Siga o código até descobrir em qual tabela e coluna o valor é gravado.
 
+Há um terceiro tipo, "convencao": a PR cria ou altera uma coluna de um jeito que contraria uma das convenções de Dados (em `convencoes`), ou que diverge do tipo que a mesma informação já tem em outra tabela copiada (em `tipos_das_colunas_copiadas`). Exemplo: um CNPJ criado como número quando outra tabela o guarda como texto. Na descrição, diga qual convenção ou qual coluna existente diverge e o que isso quebra para quem cruza as tabelas. Uma mudança de estrutura que também fere uma convenção entra uma vez só, como "convencao".
+
 Liste cada mudança que encontrar no diff. Para cada uma:
 
 - tabela: o nome físico da tabela no banco (por exemplo o `db_table` do model), não o nome da classe.
 - coluna: o nome da coluna afetada, ou null quando a mudança é da tabela inteira.
-- tipo: "estrutura" ou "valor".
+- tipo: "estrutura", "valor" ou "convencao".
 - descricao: uma ou duas frases, em português, dizendo o que muda para quem lê a tabela. Cite os valores e nomes exatos.
 - trecho: o arquivo e a linha do diff que sustentam a mudança.
 

@@ -1,0 +1,6 @@
+{
+  "bronze.loja_demo.pedido": {
+    "tipo_acesso": {"valores": ["Varejista", "Não varejista"], "preenchimento_minimo": 0.99},
+    "status": {"valores": ["criado", "faturado", "cancelado"], "preenchimento_minimo": 0.99}
+  }
+}

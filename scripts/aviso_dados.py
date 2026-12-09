@@ -24,12 +24,17 @@ from pydantic import BaseModel
 
 RAIZ = Path(__file__).resolve().parent.parent
 ROTULO = "impacto-dados"
+TITULOS = {
+    "estrutura": "mudança de estrutura",
+    "valor": "mudança de valor",
+    "convencao": "fora da convenção de Dados",
+}
 
 
 class Mudanca(BaseModel):
     tabela: str
     coluna: Optional[str]
-    tipo: Literal["estrutura", "valor"]
+    tipo: Literal["estrutura", "valor", "convencao"]
     descricao: str
     trecho: str
 
@@ -45,7 +50,21 @@ def gh(*args: str) -> str:
     ).stdout
 
 
-def analisar(diff: str, titulo: str, descricao: str, task: str) -> Analise:
+def referencia(mapa: dict) -> str:
+    """Convenções de Dados e tipos das colunas já copiadas, para o Claude comparar."""
+    tipos = {
+        nome: tabela["tipos"]
+        for nome, tabela in mapa["tabelas"].items()
+        if tabela and tabela.get("tipos")
+    }
+    return (
+        "<convencoes>\n" + "\n".join(mapa.get("convencoes", [])) + "\n</convencoes>\n"
+        f"<tipos_das_colunas_copiadas>{json.dumps(tipos, ensure_ascii=False)}"
+        "</tipos_das_colunas_copiadas>\n"
+    )
+
+
+def analisar(diff: str, titulo: str, descricao: str, task: str, mapa: dict) -> Analise:
     resposta = anthropic.Anthropic().messages.parse(
         model="claude-opus-5-5",
         max_tokens=16000,
@@ -57,6 +76,7 @@ def analisar(diff: str, titulo: str, descricao: str, task: str) -> Analise:
                     f"<titulo>{titulo}</titulo>\n"
                     f"<descricao>{descricao}</descricao>\n"
                     f"<task_monday>{task}</task_monday>\n"
+                    f"{referencia(mapa)}"
                     f"<diff>\n{diff}\n</diff>"
                 ),
             }
@@ -119,7 +139,7 @@ def comentario(achados: list[tuple[Mudanca, dict]], contexto: str, mapa: dict, t
     ]
     for m, t in achados:
         linhas += [
-            f"### `{alvo(m)}`: mudança de {m.tipo}",
+            f"### `{alvo(m)}`: {TITULOS[m.tipo]}",
             "",
             m.descricao,
             "",
@@ -151,7 +171,7 @@ def mensagem_slack(achados: list[tuple[Mudanca, dict]], contexto: str, mapa: dic
     for m, t in achados:
         afetados = [t["bronze"], *t["silver"], *t["gold"], *t["dashboards"]]
         linhas += [
-            f"• `{alvo(m)}` ({m.tipo}): {m.descricao}",
+            f"• `{alvo(m)}` ({TITULOS[m.tipo]}): {m.descricao}",
             f"   Afeta: {', '.join(afetados)}",
             f"   Responsável em Dados: {t['responsavel_dados']}",
         ]
@@ -200,7 +220,7 @@ def main() -> None:
     if args.analise:
         analise = Analise.model_validate_json(Path(args.analise).read_text(encoding="utf-8"))
     else:
-        analise = analisar(diff, pr["title"], pr["body"], task_monday(task))
+        analise = analisar(diff, pr["title"], pr["body"], task_monday(task), mapa)
     achados = copiadas(analise, mapa)
     if not achados:
         print("Nenhuma mudança em tabela copiada para a bronze: nada a avisar.")

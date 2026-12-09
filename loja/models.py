@@ -3,6 +3,14 @@ from django.db import models
 from loja.regras import definir_tipo_acesso
 
 
+class Lojista(models.Model):
+    cnpj = models.CharField(max_length=14, unique=True)
+    razao_social = models.CharField(max_length=120)
+
+    class Meta:
+        db_table = "lojista"
+
+
 class Pedido(models.Model):
     numero = models.CharField(max_length=20, unique=True)
     tipo_acesso = models.CharField(max_length=40)

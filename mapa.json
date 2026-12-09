@@ -4,6 +4,10 @@
   "squad": "Loja",
   "contato_tecnico": "squad-loja",
   "time_revisor": "juntossomosmais/team-data",
+  "convencoes": [
+    "CNPJ e CPF são sempre texto, só com dígitos e com os zeros à esquerda (CNPJ com 14 caracteres, CPF com 11). Nunca número: como número, os zeros à esquerda se perdem e o cruzamento entre tabelas falha.",
+    "Valores em dinheiro são decimais em reais, nunca inteiros em centavos."
+  ],
   "tabelas": {
     "pedido": {
       "bronze": "bronze.loja_demo.pedido",
@@ -21,6 +25,33 @@
         "tipo_acesso": "O Dash Financeiro Loja agrupa o faturamento por esta coluna, com um de-para fixo dos valores 'Varejista' e 'Não varejista'. Um valor fora do de-para derruba a carga do dashboard.",
         "status": "A silver filtra os pedidos com status 'faturado'.",
         "valor_total": "A gold soma esta coluna para o faturamento."
+      },
+      "tipos": {
+        "numero": "texto",
+        "tipo_acesso": "texto",
+        "status": "texto",
+        "valor_total": "decimal",
+        "criado_em": "data e hora"
+      }
+    },
+    "lojista": {
+      "bronze": "bronze.loja_demo.lojista",
+      "silver": [
+        "silver.loja.lojista"
+      ],
+      "gold": [
+        "gold.financeiro.faturamento_loja"
+      ],
+      "dashboards": [
+        "Dash Financeiro Loja"
+      ],
+      "responsavel_dados": "time-dados-financeiro",
+      "colunas": {
+        "cnpj": "Chave de cruzamento com as demais tabelas de lojista do datahub."
+      },
+      "tipos": {
+        "cnpj": "texto",
+        "razao_social": "texto"
       }
     },
     "carrinho": null

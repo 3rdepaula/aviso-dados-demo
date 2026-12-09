@@ -1,0 +1,6 @@
+{
+  "bronze.loja_demo.pedido": {
+    "tipo_acesso": {"valores": {"Varejista": 812, "Não varejista": 301, "Parceiro": 14}, "nulos": 0, "linhas": 1127},
+    "status": {"valores": {"criado": 240, "faturado": 610, "cancelado": 52}, "nulos": 225, "linhas": 1127}
+  }
+}
