@@ -15,6 +15,7 @@ class Pedido(models.Model):
     numero = models.CharField(max_length=20, unique=True)
     tipo_acesso = models.CharField(max_length=40)
     status = models.CharField(max_length=20, default="criado")
+    cnpj_loja = models.BigIntegerField(null=True)
     valor_total = models.DecimalField(max_digits=12, decimal_places=2)
     criado_em = models.DateTimeField(auto_now_add=True)
 
