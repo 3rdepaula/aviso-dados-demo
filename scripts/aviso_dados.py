@@ -143,13 +143,20 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pr", required=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--analise",
+        help="arquivo JSON com a análise já feita; pula a chamada à API do Claude",
+    )
     args = parser.parse_args()
 
     mapa = json.loads((RAIZ / "mapa.json").read_text(encoding="utf-8"))
     pr = json.loads(gh("pr", "view", args.pr, "--json", "number,title,body,url"))
     diff = gh("pr", "diff", args.pr)
 
-    analise = analisar(diff, pr["title"], pr["body"])
+    if args.analise:
+        analise = Analise.model_validate_json(Path(args.analise).read_text(encoding="utf-8"))
+    else:
+        analise = analisar(diff, pr["title"], pr["body"])
     achados = copiadas(analise, mapa)
     if not achados:
         print("Nenhuma mudança em tabela copiada para a bronze: nada a avisar.")
