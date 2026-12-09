@@ -125,6 +125,13 @@ def alvo(m: Mudanca) -> str:
     return f"{m.tabela}.{m.coluna}" if m.coluna else m.tabela
 
 
+def marcacao_slack(mapa: dict) -> str:
+    """Menção ao grupo de Dados no Slack. Só notifica quando o mapa traz o ID do grupo."""
+    if mapa.get("slack_grupo_id"):
+        return f"<!subteam^{mapa['slack_grupo_id']}>"
+    return f"`@{mapa['slack_grupo']}`"
+
+
 def comentario(achados: list[tuple[Mudanca, dict]], contexto: str, mapa: dict, task: str) -> str:
     linhas = [
         "## Esta PR muda dados copiados para o datahub",
@@ -134,7 +141,7 @@ def comentario(achados: list[tuple[Mudanca, dict]], contexto: str, mapa: dict, t
         contexto,
         "",
         f"- **Task:** {f'[Monday]({task})' if task else 'a PR não traz o link da task do Monday'}",
-        f"- **Review de Dados:** `{mapa['time_revisor']}`",
+        f"- **Review de Dados:** `@{mapa['slack_grupo']}`, avisado no Slack",
         "",
     ]
     for m, t in achados:
@@ -166,7 +173,7 @@ def mensagem_slack(achados: list[tuple[Mudanca, dict]], contexto: str, mapa: dic
         f":warning: *Mudança em tabela copiada para a bronze* ({mapa['app']}, squad {mapa['squad']})",
         f"<{pr['url']}|PR #{pr['number']}: {pr['title']}>",
         f"*Contexto:* {contexto}",
-        f"*Task:* {f'<{task}|Monday>' if task else 'sem link na PR'} · *Review:* `{mapa['time_revisor']}`",
+        f"*Task:* {f'<{task}|Monday>' if task else 'sem link na PR'} · *Review:* {marcacao_slack(mapa)}",
     ]
     for m, t in achados:
         afetados = [t["bronze"], *t["silver"], *t["gold"], *t["dashboards"]]
@@ -240,7 +247,8 @@ def main() -> None:
        "--description", "Muda tabela copiada para o datahub")
     gh("pr", "edit", args.pr, "--add-label", ROTULO)
     gh("pr", "comment", args.pr, "--edit-last", "--create-if-none", "--body", texto_pr)
-    pedir_review(args.pr, mapa["time_revisor"])
+    if mapa.get("github_time_revisor"):
+        pedir_review(args.pr, mapa["github_time_revisor"])
     enviar_slack(texto_slack)
     print("Comentário publicado na PR.")
 

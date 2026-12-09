@@ -3,7 +3,9 @@
   "app": "loja-demo",
   "squad": "Loja",
   "contato_tecnico": "squad-loja",
-  "time_revisor": "juntossomosmais/team-data",
+  "slack_grupo": "team-data",
+  "slack_grupo_id": "",
+  "github_time_revisor": "",
   "convencoes": [
     "CNPJ e CPF são sempre texto, só com dígitos e com os zeros à esquerda (CNPJ com 14 caracteres, CPF com 11). Nunca número: como número, os zeros à esquerda se perdem e o cruzamento entre tabelas falha.",
     "Valores em dinheiro são decimais em reais, nunca inteiros em centavos."
