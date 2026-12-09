@@ -25,6 +25,7 @@ class Pedido(models.Model):
 class Carrinho(models.Model):
     cliente_id = models.IntegerField()
     atualizado_em = models.DateTimeField(auto_now=True)
+    cupom = models.CharField(max_length=30, null=True)
 
     class Meta:
         db_table = "carrinho"
