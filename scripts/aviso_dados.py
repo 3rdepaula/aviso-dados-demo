@@ -144,6 +144,9 @@ def main() -> None:
     parser.add_argument("--pr", required=True)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
+        "--so-slack", action="store_true", help="envia só a mensagem do Slack; não mexe na PR"
+    )
+    parser.add_argument(
         "--analise",
         help="arquivo JSON com a análise já feita; pula a chamada à API do Claude",
     )
@@ -166,6 +169,10 @@ def main() -> None:
     texto_slack = mensagem_slack(achados, analise.motivo, mapa, pr)
     if args.dry_run:
         print(texto_pr, "\n\n--- Slack ---\n", texto_slack, sep="")
+        return
+
+    if args.so_slack:
+        enviar_slack(texto_slack)
         return
 
     gh("label", "create", ROTULO, "--force", "--color", "D93F0B",

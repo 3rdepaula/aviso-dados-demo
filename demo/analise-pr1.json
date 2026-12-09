@@ -1,0 +1,4 @@
+{"motivo": "O comercial quer acompanhar separadamente as compras dos varejistas atendidos pelo Time Juntos.",
+ "mudancas": [{"tabela": "pedido", "coluna": "tipo_acesso", "tipo": "valor",
+  "descricao": "A coluna passa a receber um valor que não existia: 'Time Juntos varejista', gravado para clientes varejistas do Time Juntos. Até hoje só havia 'Varejista' e 'Não varejista'; parte dos pedidos que saíam como 'Varejista' passa a sair com o valor novo. Não há migration: a tabela não muda.",
+  "trecho": "loja/regras.py, constante TIPO_ACESSO_TIME_JUNTOS_VAREJISTA e função definir_tipo_acesso"}]}

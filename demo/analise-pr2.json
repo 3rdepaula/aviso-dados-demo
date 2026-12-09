@@ -1,0 +1,4 @@
+{"motivo": "O checkout vai passar a guardar também o valor líquido; o total de hoje é renomeado para não confundir os dois.",
+ "mudancas": [{"tabela": "pedido", "coluna": "valor_total", "tipo": "estrutura",
+  "descricao": "A coluna valor_total é renomeada para valor_bruto. O conteúdo é o mesmo, mas quem lê valor_total pelo nome deixa de encontrá-la.",
+  "trecho": "loja/migrations/0002_renomeia_valor_total.py, operação RenameField"}]}
